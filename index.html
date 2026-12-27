@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Girls vs Boys LIVE Overlay</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:transparent;color:white;font-family:Arial,sans-serif}
+#hud{position:absolute;top:3.5%;left:50%;transform:translateX(-50%);width:min(900px,94vw);display:flex;align-items:center;gap:14px}
+.team{flex:1;text-align:center;padding:12px 18px;border:2px solid #fff6;border-radius:18px;background:#101322d9;box-shadow:0 5px 22px #0008}
+.team.girl{border-color:#ff67c7}.team.boy{border-color:#55baff}
+.name{font-size:clamp(17px,2.6vw,28px);font-weight:900;letter-spacing:2px}
+.score{font-size:clamp(32px,5vw,58px);font-weight:1000;line-height:1.05;text-shadow:0 3px 12px #000}
+.vs{font-size:24px;font-weight:1000;text-shadow:0 3px 8px #000}
+#arena{position:absolute;left:5%;right:5%;top:29%;height:42%;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.fighter{width:25%;max-width:220px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:clamp(65px,12vw,130px);filter:drop-shadow(0 12px 12px #000b);transition:transform .18s ease}
+#girl{transform:translateX(0)}#boy{transform:translateX(0)}
+#events{position:absolute;bottom:7%;left:50%;transform:translateX(-50%);width:min(760px,90vw);display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.event{display:flex;align-items:center;gap:9px;padding:8px 13px;border-radius:999px;background:#111d2be8;border:1px solid #ffffff55;font-weight:800;animation:pop .35s ease-out}
+.event img{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#555}
+.event.g{border-color:#ff67c7}.event.b{border-color:#55baff}
+@keyframes pop{from{opacity:0;transform:scale(.65) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+#hint{position:absolute;bottom:2%;left:50%;transform:translateX(-50%);font-size:12px;color:#fff9;text-shadow:0 2px 4px #000;white-space:nowrap}
+#demo{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;opacity:.0;pointer-events:none}
+body.test #demo{opacity:1;pointer-events:auto}
+button{border:0;border-radius:8px;padding:8px 10px;font-weight:800}
+</style></head>
+<body>
+<div id="hud">
+ <div class="team girl"><div class="name">💗 GIRLS</div><div class="score" id="gs">0</div></div>
+ <div class="vs">VS</div>
+ <div class="team boy"><div class="name">💙 BOYS</div><div class="score" id="bs">0</div></div>
+</div>
+<div id="arena"><div class="fighter" id="girl">👩</div><div class="fighter" id="boy">👨</div></div>
+<div id="events"></div>
+<div id="hint">COMMENT GIRL OR BOY TO PUSH • GIFTS ADD COINS TO YOUR TEAM</div>
+<div id="demo"><button onclick="add('girl',1,'Demo Girl','')">GIRL +1</button><button onclick="add('boy',1,'Demo Boy','')">BOY +1</button><button onclick="add('girl',10,'Demo Gift','')">GIFT +10</button><button onclick="add('boy',10,'Demo Gift','')">GIFT +10</button></div>
+<script>
+let scores={girl:0,boy:0},push=0;
+const $=id=>document.getElementById(id);
+function add(team,points,user,avatar){
+ scores[team]+=points;$(team==='girl'?'gs':'bs').textContent=scores[team].toLocaleString();
+ push+=team==='girl'?-Math.min(points,100):Math.min(points,100);
+ push=Math.max(-180,Math.min(180,push));
+ $('girl').style.transform=`translateX(${push}px)`;
+ $('boy').style.transform=`translateX(${push}px)`;
+ const e=document.createElement('div');e.className='event '+(team==='girl'?'g':'b');
+ if(avatar){const img=document.createElement('img');img.src=avatar;img.referrerPolicy='no-referrer';e.appendChild(img)}
+ const t=document.createElement('span');t.textContent=`${user} +${points} ${team.toUpperCase()}`;e.appendChild(t);
+ $('events').prepend(e);while($('events').children.length>5)$('events').lastChild.remove();
+}
+window.addPoints=add;
+window.addComment=(team,user,avatar)=>add(team,1,user,avatar||'');
+window.addGift=(team,coins,user,avatar)=>add(team,Math.max(0,Number(coins)||0),user,avatar||'');
+window.resetScores=()=>{scores={girl:0,boy:0};push=0;$('gs').textContent='0';$('bs').textContent='0';$('girl').style.transform='translateX(0)';$('boy').style.transform='translateX(0)';$('events').innerHTML=''};
+if(new URLSearchParams(location.search).has('test'))document.body.classList.add('test');
+</script></body></html>
